@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\LoanApprovedMail;
+use App\Mail\LoanRejectedMail;
 use App\Models\LoanApplication;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Mail;
 
 class LoanApprovalController extends Controller
 {
@@ -12,9 +15,15 @@ class LoanApprovalController extends Controller
         $this->authorize('approve', $loan);
 
         $loan->update([
-            'status' => 'approved',
+            'status' => 'APPROVED',
             'approved_at' => now(),
+            'approved_by' => auth()->id(),
         ]);
+
+        $loan->loadMissing('user');
+        if (!empty($loan->user?->email)) {
+            Mail::to($loan->user->email)->queue(new LoanApprovedMail($loan));
+        }
 
         return back()->with('success', 'Loan approved');
     }
@@ -24,9 +33,15 @@ class LoanApprovalController extends Controller
         $this->authorize('reject', $loan);
 
         $loan->update([
-            'status' => 'rejected',
+            'status' => 'REJECTED',
             'rejected_at' => now(),
+            'rejected_by' => auth()->id(),
         ]);
+
+        $loan->loadMissing('user');
+        if (!empty($loan->user?->email)) {
+            Mail::to($loan->user->email)->queue(new LoanRejectedMail($loan));
+        }
 
         return back()->with('success', 'Loan rejected');
     }
@@ -36,7 +51,7 @@ class LoanApprovalController extends Controller
         $this->authorize('hold', $loan);
 
         $loan->update([
-            'status' => 'on_hold',
+            'status' => 'ON_HOLD',
         ]);
 
         return back()->with('success', 'Loan placed on hold');

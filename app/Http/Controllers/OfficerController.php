@@ -11,7 +11,7 @@ class OfficerController extends Controller
     {
         $loans = LoanApplication::query()
             ->with('primaryApplicant')
-            ->where('status', 'under_review')
+            ->whereRaw('UPPER(status) = ?', ['UNDER_REVIEW'])
             ->orderByDesc('submitted_at')
             ->paginate(15);
 

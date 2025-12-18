@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreLoanApplicationRequest;
 use App\Http\Requests\UpdateLoanApplicationRequest;
 use App\Models\LoanApplication;
+use App\Models\User;
+use App\Mail\ApplicationSubmittedMail;
+use App\Mail\LoanReceivedForVerificationMail;
 use App\Services\LoanApplicationService;
 use App\Jobs\ProcessLoanApplication;
 use Illuminate\Database\QueryException;
@@ -12,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class LoanApplicationController extends Controller
@@ -61,10 +65,11 @@ class LoanApplicationController extends Controller
     public function storeStep(StoreLoanApplicationRequest $request, LoanApplication $loan, int $step): RedirectResponse
     {
         Gate::authorize('update', $loan);
-        
-        $data = $request->validated();
-        
-        DB::transaction(function () use ($loan, $step, $request) {
+
+        $sendSubmissionEmails = ($step === 8);
+
+        try {
+            DB::transaction(function () use ($loan, $step, $request) {
             
             // Handle specific step logic
             switch ($step) {
@@ -76,29 +81,14 @@ class LoanApplicationController extends Controller
                     break;
 
                 case 2: // Applicants (Primary)
-                    try {
-                        // Create or update by role within this loan
-                        $loan->applicants()->updateOrCreate(
-                            ['applicant_role' => 'PRIMARY'],
-                            $request->only([
-                                'first_name', 'last_name', 'date_of_birth', 'gender', 'marital_status',
-                                'pan_number', 'aadhaar_number', 'mobile', 'email'
-                            ]) + ['applicant_role' => 'PRIMARY']
-                        );
-                    } catch (QueryException $e) {
-                        // Handle unique constraint violations gracefully (Postgres 23505)
-                        if ((int) ($e->getCode()) === 23505 || str_contains(strtolower($e->getMessage()), 'unique')) {
-                            $message = 'Duplicate value detected.';
-                            $lower = strtolower($e->getMessage());
-                            if (str_contains($lower, 'aadhaar')) {
-                                $message = 'This Aadhaar number is already used in another application.';
-                            } elseif (str_contains($lower, 'pan')) {
-                                $message = 'This PAN number is already used in another application.';
-                            }
-                            return back()->withErrors(['aadhaar_number' => $message])->withInput();
-                        }
-                        throw $e;
-                    }
+                    // Create or update by role within this loan
+                    $loan->applicants()->updateOrCreate(
+                        ['applicant_role' => 'PRIMARY'],
+                        $request->only([
+                            'first_name', 'last_name', 'date_of_birth', 'gender', 'marital_status',
+                            'pan_number', 'aadhaar_number', 'mobile', 'email'
+                        ]) + ['applicant_role' => 'PRIMARY']
+                    );
                     
                     // Update Current Address
                     // Assuming simplified address handling for now
@@ -118,12 +108,12 @@ class LoanApplicationController extends Controller
                     break;
 
                 case 3: // Employment & Income
-                    $applicant = $loan->primaryApplicant->first();
+                    $applicant = $loan->primaryApplicant()->first();
                     if ($applicant) {
                         // Update Employment
                         $applicant->employmentDetails()->updateOrCreate(
                             ['employment_status' => 'CURRENT'], // Simple identifier
-                            $request->only(['employment_type', 'total_experience_years', 'company_name'])
+                            $request->only(['employment_type', 'total_experience_years', 'company_name']) + ['employment_status' => 'CURRENT']
                         );
                         
                         // Update Income
@@ -148,7 +138,7 @@ class LoanApplicationController extends Controller
                     break;
                     
                 case 4: // Financials (Bank)
-                     $applicant = $loan->primaryApplicant->first();
+                     $applicant = $loan->primaryApplicant()->first();
                      if ($applicant && $request->filled('account_number')) {
                          $applicant->bankAccounts()->updateOrCreate(
                              ['account_number' => $request->account_number],
@@ -265,7 +255,44 @@ class LoanApplicationController extends Controller
             if ($step > ($loan->stage_order ?? 0)) {
                 $loan->update(['stage_order' => $step]);
             }
-        });
+            });
+        } catch (QueryException $e) {
+            // Handle unique constraint violations gracefully (Postgres 23505)
+            if ((string) $e->getCode() === '23505' || str_contains(strtolower($e->getMessage()), 'unique')) {
+                $message = 'Duplicate value detected.';
+                $lower = strtolower($e->getMessage());
+                $field = 'aadhaar_number';
+
+                if (str_contains($lower, 'aadhaar')) {
+                    $message = 'This Aadhaar number is already used in another application.';
+                    $field = 'aadhaar_number';
+                } elseif (str_contains($lower, 'pan')) {
+                    $message = 'This PAN number is already used in another application.';
+                    $field = 'pan_number';
+                }
+
+                return back()->withErrors([$field => $message])->withInput();
+            }
+
+            throw $e;
+        }
+
+        if ($sendSubmissionEmails) {
+            $loan->loadMissing(['user', 'applicants']);
+
+            if (!empty($loan->user?->email)) {
+                Mail::to($loan->user->email)->queue(new ApplicationSubmittedMail($loan));
+            }
+
+            $officers = User::query()
+                ->whereHas('role', fn ($q) => $q->where('name', 'manager'))
+                ->whereNotNull('email')
+                ->get(['id', 'email']);
+
+            foreach ($officers as $officer) {
+                Mail::to($officer->email)->queue(new LoanReceivedForVerificationMail($loan));
+            }
+        }
 
         // Determine Next Step
         $nextStep = $step + 1;
@@ -373,17 +400,5 @@ class LoanApplicationController extends Controller
         }
 
         return redirect()->route('loans.index')->with('success', $message);
-    }
-
-    public function approve(LoanApplication $loan): RedirectResponse
-    {
-        Gate::authorize('approve', $loan);
-
-        $loan->update([
-            'status' => 'approved',
-            'approved_at' => now(),
-        ]);
-
-        return back()->with('success', 'Loan approved');
     }
 }
