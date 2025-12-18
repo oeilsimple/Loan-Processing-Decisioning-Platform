@@ -36,16 +36,19 @@ class LoanApprovedMail extends Mailable implements ShouldQueue
      */
     public function content(): Content
     {
+        $loan = $this->loan->loadMissing('user');
+
         return new Content(
-            markdown: 'emails.loan-approved',
+            view: 'emails.loan.approved',
             with: [
-                'applicationNumber' => $this->loan->application_number,
-                'approvedAmount' => $this->loan->sanctioned_amount ?? $this->loan->requested_amount,
-                'tenureMonths' => $this->loan->sanctioned_tenure_months
-                    ?? $this->loan->requested_tenure_months
-                    ?? $this->loan->tenure_months,
-                'interestRate' => $this->loan->sanctioned_interest_rate ?? $this->loan->requested_interest_rate,
-                'loanShowUrl' => route('loans.show', $this->loan),
+                'appName' => config('app.name'),
+                'appUrl' => config('app.url'),
+                'applicationNumber' => (string) $loan->application_number,
+                'amount' => $loan->sanctioned_amount ?? $loan->requested_amount,
+                'tenureMonths' => $loan->sanctioned_tenure_months
+                    ?? $loan->requested_tenure_months
+                    ?? $loan->tenure_months,
+                'loanShowUrl' => route('loans.show', $loan),
             ],
         );
     }
