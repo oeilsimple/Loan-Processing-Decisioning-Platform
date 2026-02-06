@@ -1,269 +1,434 @@
-# AutoLoan — Loan Processing & Decisioning Platform (Laravel)
+# AutoLoan - Automated Loan Application System
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Laravel-Framework-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel" />
-  <img src="https://img.shields.io/badge/PHP-8%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP" />
-  <img src="https://img.shields.io/badge/Queue-Workers-0EA5E9?style=for-the-badge" alt="Queues" />
-  <img src="https://img.shields.io/badge/Auth-Sanctum-10B981?style=for-the-badge" alt="Sanctum" />
-  <img src="https://img.shields.io/badge/Rules-Decisioning-F59E0B?style=for-the-badge" alt="Decisioning" />
-</p>
+A comprehensive loan application management system built with Laravel, featuring automated underwriting, document verification with OCR, and role-based access control for managing the complete loan lifecycle.
 
-<p align="center">
-  <b>AutoLoan</b> is a production-minded <b>Laravel-based loan management platform</b> that automates the complete loan lifecycle—digital applications, document verification, and <b>rule-based approval decisioning</b>—using secure APIs, background job processing, and clean architecture to showcase real-world fintech workflows.
-</p>
+## Overview
 
----
+AutoLoan is a full-featured loan origination and management platform designed to streamline the loan application process from submission to approval. The system provides automated underwriting capabilities, intelligent document verification, real-time notifications, and comprehensive audit trails. It supports multiple user roles including borrowers, loan officers, customer support, and administrators.
 
-## ✨ Highlights (What makes this “fintech-grade”)
+## Key Features
 
-- **End-to-end loan lifecycle**: application → document upload → checks → underwriting decision → notifications
-- **Rule-based decisioning engine**: JSON rules stored in DB + auditable decision trace
-- **Async processing**: queues/jobs for OCR/KYC/credit checks and PDF/email generation
-- **Secure APIs**: Sanctum token auth, rate limiting, signed URLs, validation & resources
-- **Clean architecture**: controllers stay thin, business logic in services, repositories, DTOs
-- **Audit-friendly**: events log / audit trail mindset for compliance-like workflows
+### Application Management
+- **Multi-step Wizard Interface** - Intuitive 8-step loan application process
+- **Draft Saving** - Save and resume applications at any stage
+- **Bulk Operations** - Manage multiple applications efficiently
+- **Real-time Status Tracking** - Monitor application progress through the pipeline
 
----
+### Automated Underwriting
+- **Rule-based Engine** - Configurable underwriting rules with priority management
+- **Automated Decision Making** - Instant preliminary decisions based on defined criteria
+- **Rule Testing** - Test underwriting rules before activation
+- **Flexible Configuration** - Create, activate, and deactivate rules dynamically
 
-## 🧭 Feature-by-Feature Map (AutoLoan Architecture)
+### Document Management
+- **OCR Integration** - Automated text extraction from uploaded documents
+- **Document Verification** - Intelligent document type detection and validation
+- **Secure Storage** - Protected document storage with signed download links
+- **Multiple Document Types** - Support for ID, income proof, bank statements, and more
 
-> This map is designed as a portfolio checklist. Each module is a “senior” Laravel feature with a clear AutoLoan use-case.
+### User Roles & Permissions
+- **Borrower (User)** - Submit and track loan applications
+- **Loan Officer (Manager)** - Review, approve, reject, or hold applications
+- **Customer Support** - View and assist with customer inquiries
+- **Administrator** - Full system access and configuration management
 
-### 🔐 Authentication & Authorization
-- **Socialite + Sanctum** for web + API auth
-- **Policies/Gates + Roles** for underwriting/admin/borrower access control  
-**Example rules:**
-- Borrower can only view their loans
-- Underwriter can approve/reject
-- Admin can see all dashboards
+### API Integration
+- **RESTful API** - Complete API for third-party integrations
+- **Token Authentication** - Secure API access with Sanctum tokens
+- **OTP Verification** - Additional security layer for API access
+- **Rate Limiting** - Built-in throttling for API endpoints
 
----
+### Notifications & Communication
+- **Email Notifications** - Automated emails for application status changes
+- **In-app Notifications** - Real-time notifications within the dashboard
+- **Multi-channel Support** - Extensible notification system
 
-### ⚙️ Queues, Workers & Scheduling
-- **Jobs**: OCR parsing, KYC checks, credit checks, PDF creation, email notifications
-- **Scheduler**: nightly reconciliation, retries, cleanup, summaries
-- **Horizon** (optional) to monitor job health & throughput
+### Security & Compliance
+- **OAuth Integration** - Google OAuth for seamless authentication
+- **Audit Logging** - Comprehensive audit trails for all actions
+- **Policy-based Authorization** - Fine-grained access control
+- **Secure Actions** - Additional verification for sensitive operations
 
----
+### Monitoring & Observability
+- **Laravel Pulse** - Real-time application monitoring
+- **Queue Management** - Background job processing for heavy operations
+- **Performance Tracking** - Monitor slow requests, queries, and jobs
+- **Error Logging** - Comprehensive error tracking and reporting
 
-### 🔔 Events, Broadcasting & Notifications
-- **Events/Listeners** to decouple business flows
-- **Real-time updates** (Echo/WebSockets) for loan progress
-- **Notifications** via mail + database for a user-visible history
+## Technology Stack
 
----
+### Backend
+- **PHP 8.2+** - Modern PHP with type safety and performance improvements
+- **Laravel 12** - Latest Laravel framework with cutting-edge features
+- **PostgreSQL** - Robust relational database for data integrity
+- **Redis** - High-performance caching and session management
 
-### 📁 Document Storage & Signed URLs
-- Store borrower docs safely
-- Use **temporary signed routes** to allow secure time-limited downloads  
-Example:
-- “Offer Letter” download link valid for 30 minutes
+### Frontend
+- **Blade Templates** - Server-side rendering with Laravel's templating engine
+- **Alpine.js** - Lightweight JavaScript framework for interactivity
+- **Tailwind CSS 3** - Utility-first CSS framework
+- **Flowbite** - Tailwind-based component library
+- **Vite** - Modern build tool for fast development
 
----
+### Key Laravel Packages
+- **Laravel Sanctum** - API authentication system
+- **Laravel Socialite** - OAuth provider integration
+- **Laravel Pulse** - Application monitoring and observability
+- **Laravel Breeze** - Authentication scaffolding
+- **Laravel Pail** - Real-time log viewing
 
-### 🧠 Underwriting Rule Engine (Decisioning)
-- Underwriting rules stored as **JSON**
-- Executor evaluates inputs like:
-  - credit score
-  - income
-  - DTI ratio
-  - employment type
-- Produces: `approved` / `rejected` / `manual_review`
-- Saves a **decision trace** for auditability
+### Additional Libraries
+- **Smalot PDF Parser** - PDF text extraction for document processing
+- **PHPUnit** - Testing framework for unit and feature tests
 
----
+## Project Structure
 
-### 🧰 Testing + CI/CD
-- Feature tests for API endpoints & auth
-- Unit tests for underwriting engine and services
-- GitHub Actions pipeline for tests & quality checks (free-tier friendly)
-
----
-
-## 🏗️ Suggested Folder Structure (Clean & Maintainable)
-
-```txt
+```
 app/
-  DTOs/
-    LoanDto.php
-  Events/
-    LoanStatusUpdated.php
-  Exceptions/
-  Http/
-    Controllers/
-      Api/
-        LoanController.php
-      Auth/
-        SocialController.php
-    Requests/
-      StoreLoanRequest.php
-    Resources/
-      LoanResource.php
-  Jobs/
-    ProcessLoanApplication.php
-  Listeners/
-    NotifyUnderwriters.php
-  Models/
-    Loan.php
-    LoanDocument.php
-  Observers/
-    LoanObserver.php
-  Policies/
-    LoanPolicy.php
-  Repositories/
-    LoanRepository.php
-  Services/
-    UnderwritingEngine.php
-    OcrService.php
-    OtpService.php
-    LoanCacheService.php
+├── Console/Commands/          # Artisan commands
+│   ├── PulseSmokeCommand.php
+│   └── VerifyUnderwritingEngine.php
+├── DTOs/                      # Data Transfer Objects
+├── Events/                    # Application events
+│   ├── LoanApplicationSubmitted.php
+│   ├── LoanApproved.php
+│   └── LoanRejected.php
+├── Http/
+│   ├── Controllers/
+│   │   ├── Api/              # API controllers
+│   │   ├── Auth/             # Authentication controllers
+│   │   └── Web/              # Web controllers
+│   ├── Middleware/           # Custom middleware
+│   ├── Policies/             # Authorization policies
+│   └── Requests/             # Form request validation
+├── Jobs/                      # Background jobs
+│   ├── AnalyzeLoanDocuments.php
+│   ├── ExtractOcrTextForLoanDocument.php
+│   └── ProcessLoanApplication.php
+├── Listeners/                 # Event listeners
+├── Mail/                      # Email templates
+├── Models/                    # Eloquent models
+│   ├── LoanApplication.php
+│   ├── LoanDocument.php
+│   ├── User.php
+│   └── UnderwritingRule.php
+├── Notifications/             # Notification classes
+├── Observers/                 # Model observers
+├── Policies/                  # Authorization policies
+├── Repositories/              # Repository pattern implementation
+│   ├── Contracts/
+│   ├── CreditRepository.php
+│   ├── KycRepository.php
+│   └── LoanRepository.php
+└── Services/                  # Business logic services
+    ├── DocumentVerification/
+    │   ├── DocumentTypeDetector.php
+    │   ├── DocumentVerificationService.php
+    │   └── OcrText.php
+    ├── Loan/
+    │   └── LoanApplicationService.php
+    ├── Ocr/
+    │   └── OcrService.php
+    └── Underwriting/
+        ├── UnderwritingEngine.php
+        ├── UnderwritingFactsBuilder.php
+        └── UnderwritingResult.php
 
 database/
-  migrations/
+├── migrations/                # Database migrations
+│   ├── audit_logs/
+│   ├── credit_checks/
+│   ├── kyc_checks/
+│   ├── loans/
+│   ├── loan_documents/
+│   ├── notifications/
+│   ├── roles/
+│   ├── underwriting_rules/
+│   └── users/
+└── seeders/                   # Database seeders
+    ├── AdminUserSeeder.php
+    └── RolesTableSeeder.php
+
+resources/
+├── css/                       # Stylesheets
+├── js/                        # JavaScript files
+└── views/                     # Blade templates
+    ├── admin/                # Admin views
+    ├── auth/                 # Authentication views
+    ├── emails/               # Email templates
+    ├── loans/                # Loan application views
+    └── officer/              # Loan officer views
 
 routes/
-  web.php
-  api.php
+├── api.php                    # API routes
+├── auth.php                   # Authentication routes
+└── web.php                    # Web routes
+
+tests/
+├── Feature/                   # Feature tests
+│   ├── Auth/
+│   ├── LoanLifecycleEmailsTest.php
+│   └── LoanWizardTest.php
+└── Unit/                      # Unit tests
+    └── DocumentVerificationParsersTest.php
 ```
 
----
+## Installation
 
-## 🚀 Quick Start (Local)
+### Prerequisites
+- PHP 8.2 or higher
+- Composer
+- Node.js 18+ and npm
+- PostgreSQL 14+
+- Redis (optional but recommended)
 
-### 1) Clone & install
+### Setup Steps
+
+1. **Clone the repository**
 ```bash
-git clone https://github.com/AdhishMagic/AutoLoan-Loan-Processing-Decisioning-Platform.git
-cd AutoLoan-Loan-Processing-Decisioning-Platform
+git clone <repository-url>
+cd autoloan
+```
 
+2. **Install dependencies**
+```bash
 composer install
+npm install
+```
+
+3. **Environment configuration**
+```bash
 cp .env.example .env
+```
+
+Edit `.env` file with your database and mail credentials:
+```env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=autoloan
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+
+MAIL_MAILER=smtp
+MAIL_HOST=your_smtp_host
+MAIL_PORT=587
+MAIL_USERNAME=your_email
+MAIL_PASSWORD=your_password
+```
+
+4. **Generate application key**
+```bash
 php artisan key:generate
 ```
 
-### 2) Configure environment
-Update `.env`:
-- `DB_*` (MySQL/Postgres)
-- `QUEUE_CONNECTION=database` (easy default) or `redis`
-- `MAIL_*` (Mailtrap recommended for dev)
-
-### 3) Migrate database
+5. **Run migrations and seeders**
 ```bash
-php artisan migrate
+php artisan migrate --seed
 ```
 
-### 4) Run the app
+6. **Build frontend assets**
 ```bash
+npm run build
+```
+
+7. **Start the development server**
+```bash
+composer run dev
+```
+
+This will start:
+- Laravel development server (http://localhost:8000)
+- Queue worker for background jobs
+- Vite development server for hot module replacement
+- Laravel Pail for real-time logs
+
+### Alternative: Individual Services
+
+If you prefer to run services separately:
+
+```bash
+# Terminal 1: Application server
 php artisan serve
-```
 
----
-
-## 🧵 Run Queues (Background Processing)
-
-### Option A: Database queue (simplest)
-```bash
-php artisan queue:table
-php artisan migrate
+# Terminal 2: Queue worker
 php artisan queue:work
+
+# Terminal 3: Frontend build
+npm run dev
+
+# Terminal 4: Logs (optional)
+php artisan pail
 ```
 
-### Option B: Redis queue (faster)
+## Configuration
+
+### Database
+The application requires PostgreSQL. Update your `.env` file with the correct database credentials.
+
+### Cache & Sessions
+For production, configure Redis for better performance:
+```env
+CACHE_STORE=redis
+SESSION_DRIVER=redis
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+```
+
+### Queue
+Configure queue driver for background job processing:
+```env
+QUEUE_CONNECTION=database  # or redis for better performance
+```
+
+### Google OAuth (Optional)
+To enable Google authentication:
+```env
+GOOGLE_CLIENT_ID=your_client_id
+GOOGLE_CLIENT_SECRET=your_client_secret
+GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
+```
+
+### Laravel Pulse (Monitoring)
+Enable application monitoring:
+```env
+PULSE_ENABLED=true
+PULSE_PATH=pulse
+```
+
+Access Pulse dashboard at `/pulse` (admin only)
+
+## Usage
+
+### Default Users
+After running seeders, you can log in with:
+
+**Admin User:**
+- Check `database/seeders/AdminUserSeeder.php` for credentials
+
+**Creating Additional Users:**
+- Register through the web interface at `/register`
+- Or use the admin panel to create users with specific roles
+
+### API Usage
+
+1. **Generate API Token**
+   - Log in to the web interface
+   - Navigate to Dashboard → API Keys
+   - Request OTP verification
+   - Generate a new API token
+
+2. **API Authentication**
 ```bash
-# set QUEUE_CONNECTION=redis in .env
+curl -X GET http://localhost:8000/api/me \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+3. **Submit Loan Application**
+```bash
+curl -X POST http://localhost:8000/api/loans \
+  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "loan_amount": 50000,
+    "loan_purpose": "auto",
+    "loan_term_months": 60
+  }'
+```
+
+### Underwriting Rules
+
+Loan officers and administrators can create custom underwriting rules:
+
+1. Navigate to Underwriting Rules section
+2. Create a new rule with conditions (e.g., minimum credit score, maximum DTI ratio)
+3. Set rule priority
+4. Test the rule with sample data
+5. Activate the rule
+
+Rules are evaluated in priority order during loan processing.
+
+## Testing
+
+Run the test suite:
+
+```bash
+# Run all tests
+composer test
+
+# Run specific test suite
+php artisan test --testsuite=Feature
+
+# Run with coverage
+php artisan test --coverage
+```
+
+## API Documentation
+
+API documentation is available at `/api-docs` when the application is running.
+
+For detailed API specifications, refer to the Postman collection in the `postman/` directory.
+
+## Security
+
+- All passwords are hashed using bcrypt
+- API tokens are securely generated and stored
+- CSRF protection on all forms
+- SQL injection prevention through Eloquent ORM
+- XSS protection through Blade templating
+- Rate limiting on authentication and API endpoints
+- Signed URLs for document downloads
+- Policy-based authorization for all resources
+
+## Performance Optimization
+
+- Database query optimization with eager loading
+- Redis caching for frequently accessed data
+- Queue-based processing for heavy operations (OCR, document analysis)
+- Asset optimization with Vite
+- Database indexing on frequently queried columns
+- Lazy loading for large datasets
+
+## Troubleshooting
+
+### Queue Jobs Not Processing
+```bash
+# Check queue worker is running
 php artisan queue:work
+
+# Clear failed jobs
+php artisan queue:flush
 ```
 
----
-
-## ⏱️ Scheduler (Cron)
-
-Run locally for development:
+### Cache Issues
 ```bash
-php artisan schedule:work
+# Clear all caches
+php artisan cache:clear
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
 ```
 
-Production cron (example):
+### Permission Issues
 ```bash
-* * * * * php /path/to/artisan schedule:run >> /dev/null 2>&1
+# Fix storage permissions
+chmod -R 775 storage bootstrap/cache
 ```
 
----
+## Contributing
 
-## 🔒 Security Notes (Fintech mindset)
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-- **Rate limit sensitive endpoints** (OTP / status checks)
-- **Encrypt PII at rest** using Laravel encryption or encrypted casts
-- Use **signed URLs** for document downloads
-- Keep **APP_KEY** safe and rotate secrets properly
-- Add **audit logs** for status changes and decisions
+## License
 
----
+This project is licensed under the MIT License.
 
-## 📡 API (Example Endpoints)
+## Acknowledgments
 
-> Actual routes may differ—this is the intended public API shape.
-
-- `POST /api/loans` — submit loan application
-- `GET /api/loans/{id}` — fetch loan status & details
-- `POST /api/loans/{id}/documents` — upload documents
-- `GET /api/loans/{id}/documents/{doc}` — download (signed URL)
-
-**Common API practices included:**
-- FormRequest validation
-- API Resources for consistent JSON
-- Sanctum token auth
-- Throttle middleware
-
----
-
-## 🧪 Testing
-
-```bash
-php artisan test
-```
-
-Suggested test coverage:
-- Underwriting decision matrix (approve/reject/manual_review)
-- Policy rules (borrower vs underwriter vs admin)
-- Job dispatch flow for new loan applications
-- Signed URL download protections
-
----
-
-## 📦 Free-tier Deployment Ideas
-
-- **App**: Render / Railway / Fly.io (free tiers vary)
-- **DB**: Render PostgreSQL / any free Postgres provider
-- **Queue**: database queue (simple) or Redis (if available)
-- **WebSockets**: self-host (free) + secure tunnel if needed
-
----
-
-## 🗺️ Roadmap (Portfolio-grade add-ons)
-
-- [ ] Admin dashboard (loan funnel, SLA metrics, exceptions)
-- [ ] Decision trace UI (rule-by-rule evaluation breakdown)
-- [ ] Manual review workflow (assign underwriter, comments, attachments)
-- [ ] KYC/Credit check adapters (stubs → real integrations)
-- [ ] OpenAPI docs (`docs/openapi.yaml`) + Postman collection
-
----
-
-## 🤝 Contributing
-
-PRs and suggestions are welcome:
-1. Fork the repo
-2. Create a feature branch
-3. Add tests for new logic
-4. Open a pull request with a clear description
-
----
-
-## 📄 License
-
-This project is provided for learning and portfolio demonstration purposes. Add a license file if you plan to distribute it openly.
-
----
-
-### ⭐ If you found this useful
-Give the repository a star and use the checklist above to turn AutoLoan into a standout “advanced Laravel” portfolio project.
+- Laravel Framework and its ecosystem
+- Tailwind CSS and Flowbite for UI components
+- All open-source contributors whose packages made this project possible
